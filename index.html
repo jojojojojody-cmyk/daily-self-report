@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Self Report</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50:  '#f0f4ff',
+              100: '#dbe4ff',
+              500: '#4f6ef7',
+              600: '#3b55e6',
+              700: '#2d43c9',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+
+    .tab-btn.active {
+      background-color: #4f6ef7;
+      color: white;
+      box-shadow: 0 2px 8px rgba(79,110,247,0.35);
+    }
+    .tab-btn:not(.active) {
+      background-color: white;
+      color: #64748b;
+    }
+
+    /* タイムライン */
+    .timeline-track {
+      position: relative;
+    }
+    .timeline-track::before {
+      content: '';
+      position: absolute;
+      left: 3.5rem;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #e2e8f0;
+    }
+
+    /* チェックボックスカスタム */
+    .custom-check:checked + label .check-box {
+      background-color: #4f6ef7;
+      border-color: #4f6ef7;
+    }
+    .custom-check:checked + label .check-box::after {
+      content: '';
+      display: block;
+      width: 5px;
+      height: 9px;
+      border: 2px solid white;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg) translate(-1px, -1px);
+      margin: auto;
+    }
+    .custom-check:checked + label .task-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    /* タグ */
+    .tag-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+
+    /* アクションプラン グラデーション */
+    .action-gradient {
+      background: linear-gradient(135deg, #4f6ef7 0%, #7c4dff 100%);
+    }
+
+    /* カードホバー */
+    .diary-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    /* スクロールバー細め */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans">
+
+  <!-- ===== WRAPPER ===== -->
+  <div class="max-w-md mx-auto px-4 py-6 space-y-5">
+
+    <!-- ===== HEADER ===== -->
+    <div class="bg-white rounded-2xl shadow-sm px-5 py-4">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <p class="text-xs text-slate-400 font-medium tracking-wider uppercase">Daily Self Report</p>
+          <h1 class="text-2xl font-bold text-slate-800 leading-tight">2026年4月9日<span class="text-brand-500 ml-1 text-lg font-semibold">（木）</span></h1>
+        </div>
+        <div class="w-10 h-10 rounded-full action-gradient flex items-center justify-center shadow">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m14.95 5.66-.7-.7M6.4 6.4l-.7-.7m12.02 0-.7.7M6.4 17.6l-.7.7" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- タブ -->
+      <div class="flex gap-2">
+        <button onclick="scrollTo('schedule')" class="tab-btn active flex-1 text-sm font-medium py-1.5 rounded-xl transition-all duration-200">
+          📌 予定
+        </button>
+        <button onclick="scrollTo('tasks')" class="tab-btn flex-1 text-sm font-medium py-1.5 rounded-xl transition-all duration-200">
+          ✅ タスク
+        </button>
+        <button onclick="scrollTo('diary')" class="tab-btn flex-1 text-sm font-medium py-1.5 rounded-xl transition-all duration-200">
+          📖 日記
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== 予定 ===== -->
+    <section id="schedule" class="bg-white rounded-2xl shadow-sm px-5 py-4">
+      <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-1.5">
+        <span class="text-base">📌</span> 今日の予定
+      </h2>
+
+      <div class="timeline-track space-y-0">
+
+        <!-- 5:00 -->
+        <div class="flex items-start gap-3 py-2">
+          <span class="w-14 text-right text-xs text-slate-400 font-mono pt-0.5 shrink-0">5:00</span>
+          <div class="w-2 h-2 rounded-full bg-slate-200 mt-1.5 shrink-0 z-10 relative"></div>
+          <div class="flex-1"></div>
+        </div>
+
+        <!-- 9:00 イベント -->
+        <div class="flex items-start gap-3 py-1">
+          <span class="w-14 text-right text-xs text-slate-500 font-mono font-semibold pt-0.5 shrink-0">9:00</span>
+          <div class="w-2 h-2 rounded-full bg-brand-500 mt-1.5 shrink-0 z-10 relative ring-2 ring-brand-100"></div>
+          <div class="flex-1 bg-brand-50 border border-brand-100 rounded-xl px-3 py-2">
+            <p class="text-sm font-semibold text-brand-700">チームミーティング</p>
+            <p class="text-xs text-slate-400 mt-0.5">9:00 〜 10:00 • オンライン</p>
+          </div>
+        </div>
+
+        <!-- 12:00 -->
+        <div class="flex items-start gap-3 py-2">
+          <span class="w-14 text-right text-xs text-slate-400 font-mono pt-0.5 shrink-0">12:00</span>
+          <div class="w-2 h-2 rounded-full bg-slate-200 mt-1.5 shrink-0 z-10 relative"></div>
+          <div class="flex-1"></div>
+        </div>
+
+        <!-- 14:00 イベント -->
+        <div class="flex items-start gap-3 py-1">
+          <span class="w-14 text-right text-xs text-slate-500 font-mono font-semibold pt-0.5 shrink-0">14:00</span>
+          <div class="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0 z-10 relative ring-2 ring-emerald-100"></div>
+          <div class="flex-1 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
+            <p class="text-sm font-semibold text-emerald-700">筋トレ</p>
+            <p class="text-xs text-slate-400 mt-0.5">14:00 〜 15:00 • ジム</p>
+          </div>
+        </div>
+
+        <!-- 18:00 -->
+        <div class="flex items-start gap-3 py-2">
+          <span class="w-14 text-right text-xs text-slate-400 font-mono pt-0.5 shrink-0">18:00</span>
+          <div class="w-2 h-2 rounded-full bg-slate-200 mt-1.5 shrink-0 z-10 relative"></div>
+          <div class="flex-1"></div>
+        </div>
+
+        <!-- 20:00 イベント -->
+        <div class="flex items-start gap-3 py-1">
+          <span class="w-14 text-right text-xs text-slate-500 font-mono font-semibold pt-0.5 shrink-0">20:00</span>
+          <div class="w-2 h-2 rounded-full bg-violet-500 mt-1.5 shrink-0 z-10 relative ring-2 ring-violet-100"></div>
+          <div class="flex-1 bg-violet-50 border border-violet-100 rounded-xl px-3 py-2">
+            <p class="text-sm font-semibold text-violet-700">ランニング</p>
+            <p class="text-xs text-slate-400 mt-0.5">20:00 〜 21:00 • 公園</p>
+          </div>
+        </div>
+
+        <!-- 21:00 -->
+        <div class="flex items-start gap-3 py-2">
+          <span class="w-14 text-right text-xs text-slate-400 font-mono pt-0.5 shrink-0">21:00</span>
+          <div class="w-2 h-2 rounded-full bg-slate-200 mt-1.5 shrink-0 z-10 relative"></div>
+          <div class="flex-1"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== タスク ===== -->
+    <section id="tasks" class="bg-white rounded-2xl shadow-sm px-5 py-4">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <span class="text-base">✅</span> 今日のタスク <span class="text-slate-300 font-normal ml-1">（木曜日）</span>
+        </h2>
+        <span class="text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">2 / 6</span>
+      </div>
+
+      <div class="space-y-2.5">
+        <!-- タスク1 完了 -->
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 group">
+          <div class="w-5 h-5 rounded-md bg-brand-500 flex items-center justify-center shrink-0">
+            <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <span class="text-sm text-slate-400 line-through">マジAIドリル（30分）</span>
+        </div>
+
+        <!-- タスク2 完了 -->
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
+          <div class="w-5 h-5 rounded-md bg-brand-500 flex items-center justify-center shrink-0">
+            <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <span class="text-sm text-slate-400 line-through">ブログ更新</span>
+        </div>
+
+        <!-- タスク3 未完了 -->
+        <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+          <div class="w-5 h-5 rounded-md border-2 border-slate-300 shrink-0"></div>
+          <span class="text-sm text-slate-700 font-medium">筋トレ</span>
+        </div>
+
+        <!-- タスク4 未完了 -->
+        <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+          <div class="w-5 h-5 rounded-md border-2 border-slate-300 shrink-0"></div>
+          <span class="text-sm text-slate-700 font-medium">ランニング 4km</span>
+        </div>
+
+        <!-- タスク5 未完了 -->
+        <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+          <div class="w-5 h-5 rounded-md border-2 border-slate-300 shrink-0"></div>
+          <span class="text-sm text-slate-700 font-medium">メール返信</span>
+        </div>
+
+        <!-- タスク6 未完了 -->
+        <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+          <div class="w-5 h-5 rounded-md border-2 border-slate-300 shrink-0"></div>
+          <span class="text-sm text-slate-700 font-medium">週次レポート作成</span>
+        </div>
+      </div>
+
+      <!-- 進捗バー -->
+      <div class="mt-4">
+        <div class="flex justify-between text-xs text-slate-400 mb-1">
+          <span>進捗</span>
+          <span>2 / 6 完了</span>
+        </div>
+        <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-brand-500 rounded-full transition-all" style="width: 33%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 日記 ===== -->
+    <section id="diary" class="bg-white rounded-2xl shadow-sm px-5 py-4">
+      <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+        <span class="text-base">📖</span> 昨日の振り返り
+      </h2>
+      <p class="text-xs text-slate-400 mb-4">2026年4月8日（水）</p>
+
+      <!-- サマリー文 -->
+      <p class="text-sm text-slate-600 leading-relaxed mb-4">
+        昨日は早起きしてAI学習に取り組み、ブログも更新できた充実した一日。一方でベッドでの携帯チェックという習慣は引き続き課題。家族時間や運動も確保できた。
+      </p>
+
+      <!-- タグ別カード -->
+      <div class="grid grid-cols-2 gap-2.5">
+
+        <div class="diary-card bg-blue-50 border border-blue-100 rounded-xl p-3 transition-all duration-200 cursor-default">
+          <div class="flex items-center gap-1.5 mb-2">
+            <span class="tag-badge bg-blue-100 text-blue-700">自己投資</span>
+          </div>
+          <ul class="space-y-1">
+            <li class="text-xs text-slate-600">• マジAIドリル。</li>
+            <li class="text-xs text-slate-600">• ブログをしました。</li>
+          </ul>
+        </div>
+
+        <div class="diary-card bg-pink-50 border border-pink-100 rounded-xl p-3 transition-all duration-200 cursor-default">
+          <div class="flex items-center gap-1.5 mb-2">
+            <span class="tag-badge bg-pink-100 text-pink-700">家族</span>
+          </div>
+          <ul class="space-y-1">
+            <li class="text-xs text-slate-600">• 今日も保育園</li>
+            <li class="text-xs text-slate-600">• 夕食を一緒に</li>
+          </ul>
+        </div>
+
+        <div class="diary-card bg-green-50 border border-green-100 rounded-xl p-3 transition-all duration-200 cursor-default">
+          <div class="flex items-center gap-1.5 mb-2">
+            <span class="tag-badge bg-green-100 text-green-700">エンタメ</span>
+          </div>
+          <ul class="space-y-1">
+            <li class="text-xs text-slate-600">• 読書：Factfulness</li>
+            <li class="text-xs text-slate-600">• 映画鑑賞</li>
+          </ul>
+        </div>
+
+        <div class="diary-card bg-amber-50 border border-amber-100 rounded-xl p-3 transition-all duration-200 cursor-default">
+          <div class="flex items-center gap-1.5 mb-2">
+            <span class="tag-badge bg-amber-100 text-amber-700">反省</span>
+          </div>
+          <ul class="space-y-1">
+            <li class="text-xs text-slate-600">• ベッドで携帯を</li>
+            <li class="text-xs text-slate-600">　 見てしまった</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== アクションプラン ===== -->
+    <section id="action" class="rounded-2xl shadow-sm overflow-hidden">
+      <div class="action-gradient px-5 py-4">
+        <div class="flex items-center gap-2 mb-3">
+          <!-- AIアイコン -->
+          <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15m-6.8-11.896c.25.023.499.05.75.082M19.8 15l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.607L4 14.5m15.8.5-3.58 2.895a2.25 2.25 0 01-2.84 0L9.75 15m10.05 0a9 9 0 01-10.05 0"/>
+            </svg>
+          </div>
+          <h2 class="text-sm font-bold text-white/90 uppercase tracking-wider">アクションプラン</h2>
+          <span class="ml-auto text-xs text-white/50 bg-white/10 px-2 py-0.5 rounded-full">AI生成</span>
+        </div>
+
+        <p class="text-sm text-white/90 leading-relaxed">
+          昨日のReact学習の勢いを今日も継続しよう！朝一でタスクリストを確認し、14時の筋トレ前に集中作業をまとめて終わらせよう。
+        </p>
+
+        <div class="mt-3 space-y-2">
+          <div class="flex items-start gap-2 bg-white/10 rounded-xl px-3 py-2">
+            <span class="text-white/60 mt-0.5">🎯</span>
+            <p class="text-xs text-white/80">今日のフォーカス：AIドリル継続 + 週次レポート完了</p>
+          </div>
+          <div class="flex items-start gap-2 bg-white/10 rounded-xl px-3 py-2">
+            <span class="text-white/60 mt-0.5">⚡</span>
+            <p class="text-xs text-white/80">朝のベッドで携帯を見ない！起きたらすぐデスクへ</p>
+          </div>
+          <div class="flex items-start gap-2 bg-white/10 rounded-xl px-3 py-2">
+            <span class="text-white/60 mt-0.5">📚</span>
+            <p class="text-xs text-white/80">Factfulnessの続きを読んで、夜の時間を有意義に使おう</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- フッター -->
+    <p class="text-center text-xs text-slate-400 pb-2">Generated at 5:00 AM · Daily Self Report</p>
+
+  </div>
+
+  <script>
+    // タブクリックで色変更＋スムーズスクロール
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    function scrollTo(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      tabBtns.forEach(b => b.classList.remove('active'));
+      const map = { schedule: 0, tasks: 1, diary: 2 };
+      if (map[id] !== undefined) tabBtns[map[id]].classList.add('active');
+    }
+
+    // スクロールに応じてアクティブタブを自動切替
+    const sections = ['schedule', 'tasks', 'diary'];
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const idx = sections.indexOf(entry.target.id);
+          if (idx !== -1) {
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabBtns[idx].classList.add('active');
+          }
+        }
+      });
+    }, { threshold: 0.5 });
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  </script>
+</body>
+</html>
